@@ -7,6 +7,7 @@ import { Pill, StatusPill } from '../ui/site.jsx';
 export default function Nav({ links, onNavigate, status }) {
   const [scrolled, setScrolled] = React.useState(false);
   const [mini, setMini] = React.useState(false);
+  const [away, setAway] = React.useState(false);
   const [open, setOpen] = React.useState(false);
 
   React.useEffect(() => {
@@ -14,7 +15,10 @@ export default function Nav({ links, onNavigate, status }) {
       setScrolled(window.scrollY > 40);
       // minimise as soon as the footer reaches the top of the screen
       const footer = document.querySelector('footer');
-      setMini(!!footer && footer.getBoundingClientRect().top < 110);
+      const top = footer ? footer.getBoundingClientRect().top : Infinity;
+      setMini(top < 110);
+      // the footer has its own sitemap: slide away before covering its card
+      setAway(top < 24);
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -30,7 +34,9 @@ export default function Nav({ links, onNavigate, status }) {
   return (
     <div className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-3 pt-3">
       <nav
-        className={`pointer-events-auto flex w-full items-center justify-between gap-4 rounded-full px-3 py-2 transition-[max-width,background-color,box-shadow,border-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`flex w-full items-center justify-between gap-4 rounded-full px-3 py-2 transition-[max-width,background-color,box-shadow,border-color,translate,visibility] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          away && !open ? 'invisible -translate-y-[150%]' : 'pointer-events-auto'
+        } ${
           mini && !open ? 'max-w-[290px]' : 'max-w-[1240px]'
         } ${
           scrolled || open || mini
